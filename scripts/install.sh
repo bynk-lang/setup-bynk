@@ -131,7 +131,11 @@ cmd_download() {
   rm -rf "$bindir"; mkdir -p "$bindir"
   case "$ext" in
     tar.gz) tar -xzf "${tmp}/${archive}" -C "$tmp" ;;
-    zip)    unzip -q "${tmp}/${archive}" -d "$tmp" ;;
+    # Windows' own tar (bsdtar) reads zip. Name it by path: the `tar` on Git
+    # Bash's PATH is GNU tar, which cannot, and some runner images have no
+    # `unzip`.
+    zip)    "${SYSTEMROOT:?}/System32/tar.exe" -xf "${tmp}/${archive}" -C "$tmp" \
+              || die "could not extract ${archive}; Windows runners need System32\\tar.exe (Windows 10 1803 or Server 2019 onwards)" ;;
   esac
   # Flatten the inner dir into bindir.
   cp -R "${tmp}/${stem}/." "$bindir/"
