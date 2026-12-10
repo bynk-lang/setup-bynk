@@ -95,7 +95,8 @@ jobs:
           RESOLVED_VERSION="$(out version)" RESOLVED_TARGET="$(out target)"
           RESOLVED_EXT="$(out ext)" RESOLVED_BINDIR="$(out bindir)"
           export RESOLVED_VERSION RESOLVED_TARGET RESOLVED_EXT RESOLVED_BINDIR
-          bash scripts/install.sh download
+          # Some workflows set this for Docker; it must not break the install.
+          MSYS_NO_PATHCONV=1 bash scripts/install.sh download
           "$RESOLVED_BINDIR/bynk" --version
 
       - name: The toolchain checks a project

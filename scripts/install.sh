@@ -97,6 +97,9 @@ cmd_download() {
   local stem="bynk-${version}-${target}"
   local archive="${stem}.${ext}"
   local tmp; tmp="$(mktemp -d)"
+  # curl and tar.exe are native Windows programs on Windows, and MSYS_NO_PATHCONV
+  # stops Git Bash translating its paths for them, so start from a Windows one.
+  case "$ext" in zip) tmp="$(cygpath -m "$tmp")" ;; esac
 
   # Through the API with the token: the github.com/<repo>/releases/download
   # route ignores tokens and answers 504s under load, so it is never used.
