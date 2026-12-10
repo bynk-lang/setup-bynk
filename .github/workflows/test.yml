@@ -79,6 +79,26 @@ jobs:
           [ "$got" = "bynk ${want#v}" ] || fail "bynk --version printed '$got', expected 'bynk ${want#v}'"
           exit "$failed"
 
+      # The action skips its download on a cache hit, as most runs here get, so
+      # run the script itself to cover this platform's download and extraction.
+      - name: A download without the cache
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_REPOSITORY: bynk-lang/bynk
+        run: |
+          set -euo pipefail
+          export INPUT_VERSION="$BYNK_VERSION"
+          export RUNNER_TOOL_CACHE="$RUNNER_TEMP/uncached" GITHUB_OUTPUT="$RUNNER_TEMP/uncached.out"
+          bash scripts/install.sh resolve
+          out() { sed -n "s/^$1=//p" "$GITHUB_OUTPUT"; }
+          RESOLVED_VERSION="$(out version)" RESOLVED_TARGET="$(out target)"
+          RESOLVED_EXT="$(out ext)" RESOLVED_BINDIR="$(out bindir)"
+          export RESOLVED_VERSION RESOLVED_TARGET RESOLVED_EXT RESOLVED_BINDIR
+          # Some workflows set this for Docker; it must not break the install.
+          MSYS_NO_PATHCONV=1 bash scripts/install.sh download
+          "$RESOLVED_BINDIR/bynk" --version
+
       - name: The toolchain checks a project
         shell: bash
         working-directory: test/fixture

@@ -61,6 +61,8 @@ do):
   plus a `SHA256SUMS` manifest — the layout produced by the Bynk `release.yml`.
 - `repository` defaults to `bynk-lang/bynk`. If the canonical release repository
   moves under the `bynk-lang` org, update this default (or set the input).
+- On Windows the archive is extracted with the system's `tar.exe`, so a
+  self-hosted runner needs Windows 10 1803, Windows Server 2019 or newer.
 - `actions/cache` is pinned to a commit SHA (v6.1.0), which runs on Node.js 24
   and needs Actions Runner 2.327.1 or newer on self-hosted runners.
 

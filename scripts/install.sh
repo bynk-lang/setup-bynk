@@ -97,6 +97,9 @@ cmd_download() {
   local stem="bynk-${version}-${target}"
   local archive="${stem}.${ext}"
   local tmp; tmp="$(mktemp -d)"
+  # curl and tar.exe are native Windows programs on Windows, and MSYS_NO_PATHCONV
+  # stops Git Bash translating its paths for them, so start from a Windows one.
+  case "$ext" in zip) tmp="$(cygpath -m "$tmp")" ;; esac
 
   # Through the API with the token: the github.com/<repo>/releases/download
   # route ignores tokens and answers 504s under load, so it is never used.
@@ -131,7 +134,11 @@ cmd_download() {
   rm -rf "$bindir"; mkdir -p "$bindir"
   case "$ext" in
     tar.gz) tar -xzf "${tmp}/${archive}" -C "$tmp" ;;
-    zip)    unzip -q "${tmp}/${archive}" -d "$tmp" ;;
+    # Windows' own tar (bsdtar) reads zip. Name it by path: the `tar` on Git
+    # Bash's PATH is GNU tar, which cannot, and some runner images have no
+    # `unzip`.
+    zip)    "${SYSTEMROOT:?}/System32/tar.exe" -xf "${tmp}/${archive}" -C "$tmp" \
+              || die "could not extract ${archive}; Windows runners need System32\\tar.exe (Windows 10 1803 or Server 2019 onwards)" ;;
   esac
   # Flatten the inner dir into bindir.
   cp -R "${tmp}/${stem}/." "$bindir/"
