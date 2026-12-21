@@ -24,7 +24,7 @@ Pin an exact version for reproducible CI:
 ```yaml
 - uses: bynk-lang/setup-bynk@3ee807123be2578fd5d5be518fbc2b489aef6171 # v2.0.1
   with:
-    version: 0.377.2
+    version: 0.940.0   # bynk-pin
 ```
 
 Or keep the pin in a file, so every workflow in the repository reads the same
